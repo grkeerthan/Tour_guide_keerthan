@@ -29,10 +29,10 @@ The application has been fixed and is now working with demo mode enabled.
    - Add your API key: `apiKey: "YOUR_ACTUAL_API_KEY"`
 
 3. **Or use the secure backend:**
-   - Add your API key to `.env` file: `GEMINI_API_KEY=your_key_here`
-   - Install dependencies: `pip install -r requirements.txt`
-   - Run backend: `python app.py`
-   - In `app.js`, set `useBackend: true`
+- Add your API key to `env/.env`: `GEMINI_API_KEY=your_key_here`
+- Install dependencies: `pip install -r backend/requirements.txt`
+- Run backend (from project root): `python backend/app.py` or use the start script: `\.\scripts\start.ps1`
+- In `frontend/app.js`, set `useBackend: true`
 
 ### 🎮 What Works Now
 
@@ -61,13 +61,14 @@ The application has been fixed and is now working with demo mode enabled.
 3. Ensure you're opening `index.html` (not app.jsx)
 4. For API mode, verify your API key is valid
 
-**Files you should have:**
-- ✅ index.html (main application)
-- ✅ app.js (frontend logic - FIXED)
-- ✅ styles.css (styling)
-- ✅ app.py (backend server - FIXED)
-- ✅ .env (API key configuration)
-- ✅ requirements.txt (Python dependencies)
+**Files & locations:**
+- ✅ `frontend/index.html` (main application)
+- ✅ `frontend/app.js` (frontend logic)
+- ✅ `frontend/styles.css` (styling)
+- ✅ `backend/app.py` (backend server)
+- ✅ `backend/requirements.txt` (Python dependencies)
+- ✅ `env/.env` (API key configuration)
+- ✅ `scripts/start.ps1` (start backend + frontend)
 
 ### 🎉 Ready to Go!
 

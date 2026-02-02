@@ -3,11 +3,29 @@
  * Developer: AI System
  */
 
+// If running under Node (server-side tooling or local dev), try to load dotenv
+// and prefer environment variables for sensitive keys. This block is safe to
+// leave in the client bundle since it no-ops in browser environments.
+var NODE_GEMINI_KEY = null;
+var NODE_BACKEND_URL = null;
+try {
+    if (typeof process !== 'undefined' && process.env) {
+        // Attempt to require dotenv if available (local dev only)
+        if (typeof require === 'function') {
+            try { require('dotenv').config(); } catch (e) { /* dotenv not installed in this environment */ }
+        }
+        NODE_GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GEMINI_KEY || null;
+        NODE_BACKEND_URL = process.env.BACKEND_URL || process.env.API_BACKEND_URL || null;
+    }
+} catch (e) {
+    // No-op when running in strict browser environments
+}
+
 const config = {
-    apiKey: "", // Backend-only mode
+    apiKey: NODE_GEMINI_KEY || "", // Backend-only mode; prefer env var when available
     endpoint: "",
     useBackend: true, // Use database backend
-    backendUrl: "http://localhost:5000/api",
+    backendUrl: NODE_BACKEND_URL || "http://localhost:5000/api",
     demoMode: false // Use real AI via backend
 };
 

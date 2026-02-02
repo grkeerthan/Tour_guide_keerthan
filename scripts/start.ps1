@@ -1,6 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$rootScript = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Split-Path -Parent $rootScript
 
 function Stop-PortProcess {
     param([int]$Port)
@@ -28,10 +29,10 @@ $backendErrLog = Join-Path $root "backend.err.log"
 $frontendOutLog = Join-Path $root "frontend.out.log"
 $frontendErrLog = Join-Path $root "frontend.err.log"
 
-$null = Start-Process -FilePath "python" -ArgumentList "app.py" -WorkingDirectory $root -RedirectStandardOutput $backendOutLog -RedirectStandardError $backendErrLog
+$null = Start-Process -FilePath "python" -ArgumentList "backend\app.py" -WorkingDirectory $root -RedirectStandardOutput $backendOutLog -RedirectStandardError $backendErrLog
 
 # Start frontend static server
-$null = Start-Process -FilePath "python" -ArgumentList "-m http.server 5500" -WorkingDirectory $root -RedirectStandardOutput $frontendOutLog -RedirectStandardError $frontendErrLog
+$null = Start-Process -FilePath "python" -ArgumentList "-m http.server 5500" -WorkingDirectory (Join-Path $root "frontend") -RedirectStandardOutput $frontendOutLog -RedirectStandardError $frontendErrLog
 
 # Wait for backend+frontend ports to be listening
 $backendReady = $false

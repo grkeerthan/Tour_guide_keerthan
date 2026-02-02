@@ -6,7 +6,9 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 from database import db
 
-load_dotenv()
+# Load dotenv from project-level env/.env to reflect separated environment folder
+dotenv_path = os.path.join(os.path.dirname(__file__), '..', 'env', '.env')
+load_dotenv(dotenv_path)
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)  # Secret key for sessions
