@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ItinerAI - Smart Travel Planner</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'glass': 'rgba(255, 255, 255, 0.04)',
+                        'glass-dark': 'rgba(15, 23, 42, 0.75)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans">
+    <!-- Background Mesh -->
+    <div class="mesh-bg"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-dark border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-xl flex items-center justify-center">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                </div>
+                <h1 class="text-xl font-black bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">ItinerAI</h1>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- User Info (shown when logged in) -->
+                <div id="userInfo" class="hidden flex items-center gap-3">
+                    <span class="text-slate-400 text-sm">Welcome, <span id="username" class="text-cyan-400 font-black"></span></span>
+                    <button onclick="auth.logout()" class="p-2 glass rounded-lg text-slate-400 hover:text-red-400 transition-colors">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Login/Register buttons (shown when logged out) -->
+                <div id="authButtons" class="flex items-center gap-3">
+                    <a href="login.html" class="px-4 py-2 glass rounded-lg text-slate-400 hover:text-white transition-colors text-sm font-black">
+                        Login
+                    </a>
+                    <a href="register.html" class="px-4 py-2 btn-glow rounded-lg text-white text-sm font-black">
+                        Sign Up
+                    </a>
+                </div>
+                
+                <button onclick="router.navigate('home')" class="p-2 glass rounded-lg text-slate-400 hover:text-white transition-colors">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                </button>
+                
+                <button onclick="router.navigate('cart')" class="relative p-2 glass rounded-lg text-slate-400 hover:text-white transition-colors">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"/>
+                        <circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                    <span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 bg-cyan-500 text-white text-[10px] font-black rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Home View -->
+        <div id="view-home" class="view-transition">
+            <div class="hero-section">
+                <h2 class="hero-title">
+                    Your AI Travel<br><span>Companion</span>
+                </h2>
+                <p class="text-slate-400 text-lg mt-4 max-w-2xl mx-auto">
+                    Generate personalized travel itineraries in seconds. Powered by advanced AI technology.
+                </p>
+            </div>
+            
+            <div class="layout-grid">
+                <div class="content-primary">
+                    <div class="glass search-card">
+                        <div class="mb-6">
+                            <label class="block text-slate-400 text-sm font-black uppercase tracking-widest mb-3">Destination</label>
+                            <input 
+                                id="destination-input" 
+                                type="text" 
+                                placeholder="Where do you want to go?"
+                                class="main-input focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+                            >
+                        </div>
+                        
+                        <div class="mb-8">
+                            <label class="block text-slate-400 text-sm font-black uppercase tracking-widest mb-3">Duration</label>
+                            <div id="duration-selector" class="flex gap-3 flex-wrap">
+                                <!-- Buttons will be rendered by JS -->
+                            </div>
+                        </div>
+                        
+                        <button 
+                            id="generate-trigger"
+                            class="w-full btn-glow text-white font-black py-4 rounded-xl flex items-center justify-center gap-3 hover:shadow-lg hover:shadow-cyan-500/25 transition-all"
+                      >
+                            <span id="btn-text">Generate Itinerary</span>
+                            <div id="loader" class="hidden">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-spin">
+                                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                                </svg>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="sidebar">
+                    <div class="glass-dark p-6 rounded-2xl border border-white/5">
+                        <h3 class="text-lg font-black mb-4 flex items-center gap-2">
+                            <div class="w-2 h-2 bg-cyan-400 rounded-full pulse-dot"></div>
+                            AI Features
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 bg-cyan-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-cyan-400">
+                                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm">Smart Planning</h4>
+                                    <p class="text-xs text-slate-400">AI-powered itinerary generation</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-400">
+                                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm">Cost Estimates</h4>
+                                    <p class="text-xs text-slate-400">Budget planning for each activity</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-purple-400">
+                                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5Z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm">Secure Bookings</h4>
+                                    <p class="text-xs text-slate-400">Save and manage your selections</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Result View -->
+        <div id="view-result" class="hidden view-transition">
+            <div class="mb-8">
+                <button onclick="router.navigate('home')" class="glass px-4 py-2 rounded-lg text-slate-400 hover:text-white transition-colors mb-4">
+                    ← Back to Planning
+                </button>
+                <h2 class="text-3xl font-black mb-4" id="trip-title">Trip Title</h2>
+                <div id="trip-badges" class="flex gap-3 mb-6">
+                    <!-- Badges will be rendered by JS -->
+                </div>
+            </div>
+            
+            <div class="timeline-container">
+                <div id="itinerary-content" class="space-y-8">
+                    <!-- Itinerary will be rendered by JS -->
+                </div>
+            </div>
+            
+            <!-- Summary Card -->
+            <div class="glass-dark p-6 rounded-2xl border border-white/5 mt-8">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-black">Trip Summary</h3>
+                        <p class="text-slate-400 text-sm">Total estimated cost</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-black text-cyan-400" id="total-cost">$0</div>
+                        <div class="text-xs text-slate-400">Avg: <span id="avg-cost">$0</span>/day</div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex gap-3">
+                    <button onclick="app.copyItinerary()" class="flex-1 glass px-4 py-3 rounded-xl text-sm font-black text-slate-400 hover:text-white transition-colors">
+                        📋 Copy Itinerary
+                    </button>
+                    <button onclick="app.downloadItinerary()" class="flex-1 btn-glow px-4 py-3 rounded-xl text-sm font-black text-white">
+                        📄 Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cart View -->
+        <div id="view-cart" class="hidden view-transition">
+            <div class="mb-8">
+                <h2 class="text-3xl font-black">Your Wallet</h2>
+                <p class="text-slate-400">Secured bookings and favorites</p>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="flex gap-4 mb-6">
+                <button onclick="cart.showTab('all')" id="tab-all" class="px-6 py-3 glass rounded-xl text-sm font-black text-cyan-400 border-2 border-cyan-500/50">
+                    All Bookings
+                </button>
+                <button onclick="cart.showTab('favorites')" id="tab-favorites" class="px-6 py-3 glass rounded-xl text-sm font-black text-slate-400 border border-white/5">
+                    ⭐ Favorites
+                </button>
+            </div>
+            
+            <div class="glass-dark p-6 rounded-2xl border border-white/5">
+                <div id="cart-items" class="space-y-4">
+                    <!-- Cart items will be rendered by JS -->
+                </div>
+                
+                <div id="cart-empty" class="text-center py-12">
+                    <div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-600">
+                            <circle cx="9" cy="21" r="1"/>
+                            <circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-black mb-2">No bookings yet</h3>
+                    <p class="text-slate-400 text-sm">Start planning your trip to add items to your wallet</p>
+                    <button onclick="router.navigate('home')" class="mt-4 btn-glow px-6 py-3 rounded-xl text-sm font-black text-white">
+                        Start Planning
+                    </button>
+                </div>
+                
+                <div id="cart-footer" class="hidden mt-6 pt-6 border-t border-white/5">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-lg font-black">Total</span>
+                        <span class="text-2xl font-black text-cyan-400" id="cart-total">$0</span>
+                    </div>
+                    <button class="w-full btn-glow py-3 rounded-xl font-black text-white">
+                        Proceed to Checkout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>

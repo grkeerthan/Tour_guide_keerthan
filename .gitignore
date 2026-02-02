@@ -1,0 +1,17 @@
+# Environment variables with API keys
+.env
+
+# Database file
+itinerai.db
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Log files
+*.out.log
+*.err.log
+
+# IDE files
+.vscode/
+.idea/
